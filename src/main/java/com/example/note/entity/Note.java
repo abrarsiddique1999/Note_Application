@@ -1,0 +1,21 @@
+package com.example.note.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Entity
+@Data
+public class Note {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private long id;
+
+    @Lob
+    private String content;
+
+    private String ownerUsername;
+
+
+
+}
