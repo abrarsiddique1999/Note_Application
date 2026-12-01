@@ -10,7 +10,7 @@ public interface NoteService {
 
     Note updateNoteForUser(Long noteId,String username,String content);
 
-    void deleteNotForUser(Long noteId,String username);
+    void deleteNoteForUser(Long noteId,String username);
 
     List<Note> getAllNoteForUser(String username);
 }

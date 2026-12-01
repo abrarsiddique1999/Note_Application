@@ -4,9 +4,10 @@ import com.example.note.entity.Note;
 import com.example.note.exception.NoteNotFoundException;
 import com.example.note.repo.NoteRepo;
 import com.example.note.service.NoteService;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
-
+@Service
 public class NoteServiceImpl implements NoteService {
      private final NoteRepo noteRepo;
 
@@ -35,7 +36,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public void deleteNotForUser(Long noteId, String username) {
+    public void deleteNoteForUser(Long noteId, String username) {
         noteRepo.deleteById(noteId);
     }
 
