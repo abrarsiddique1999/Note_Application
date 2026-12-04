@@ -1,16 +1,18 @@
 
 package com.example.note.security;
 
+import com.example.note.entity.AppRole;
+import com.example.note.entity.Role;
+import com.example.note.repo.RoleRepo;
+import com.example.note.repo.UserRepo;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
-import org.springframework.security.provisioning.JdbcUserDetailsManager;
+
 import org.springframework.security.web.SecurityFilterChain;
 
 import javax.sql.DataSource;
@@ -38,26 +40,16 @@ public class SecurityConfig {
         return http.build();
     }
 
+
     @Bean
-    public UserDetailsService userDetailsService(DataSource dataSource) {
+    public CommandLineRunner initData(RoleRepo roleRepo, UserRepo userRepo){
+        return args -> {
+            Role userRole= roleRepo.findByRoleName(AppRole.ROLE_USER).
+                    orElseGet(()-> roleRepo.save(new Role(AppRole.ROLE_USER)));
 
-        JdbcUserDetailsManager manager =
-                new JdbcUserDetailsManager(dataSource);
-
-        manager.createUser(
-                User.withUsername("user")
-                        .password("{noop}password")
-                        .roles("USER")
-                        .build()
-        );
-
-        manager.createUser(
-                User.withUsername("admin")
-                        .password("{noop}password")
-                        .roles("ADMIN")
-                        .build()
-        );
-
-        return manager;
+            Role adminRole = roleRepo.findByRoleName(AppRole.ROLE_ADMIN).
+                    orElseGet(() -> roleRepo.save(new Role(AppRole.ROLE_ADMIN)));
+        };
     }
+
 }
