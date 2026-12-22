@@ -38,6 +38,7 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public void deleteNoteForUser(Long noteId, String username) {
         noteRepo.deleteById(noteId);
+        System.out.println("Delete Note Successfully");
     }
 
     @Override
