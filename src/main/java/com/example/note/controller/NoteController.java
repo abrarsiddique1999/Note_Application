@@ -1,11 +1,10 @@
 package com.example.note.controller;
 
 import com.example.note.entity.Note;
-import  com.example.note.service.NoteService;
+import com.example.note.service.NoteService;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,38 +19,55 @@ public class NoteController {
         this.noteService = noteService;
     }
 
+    // Create Note
     @PostMapping
-    public Note createNote(@RequestBody String content,
-                           @AuthenticationPrincipal UserDetails userDetails) {
+    public Note createNote(
+            @RequestBody String content,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
         String username = userDetails.getUsername();
+
         System.out.println("User Details: " + username);
+
         return noteService.createNoteForUser(username, content);
     }
 
+    // Get All Notes
     @GetMapping
-    public List<Note> getAllNote(@AuthenticationPrincipal UserDetails userDetails) {
+    public List<Note> getAllNote(
+            @AuthenticationPrincipal UserDetails userDetails) {
+
         String username = userDetails.getUsername();
-        System.out.println("User Details: " + username);
+
         return noteService.getAllNoteForUser(username);
     }
 
+    // Update Note
     @PutMapping("/{noteId}")
-    public Note udpateNote(@PathVariable long noteId,
-                           @RequestBody String content,
-                           @AuthenticationPrincipal UserDetails userDetails) {
+    public Note updateNote(
+            @PathVariable Long noteId,
+            @RequestBody String content,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
         String username = userDetails.getUsername();
-        return noteService.updateNoteForUser(noteId, username, content);
+
+        return noteService.updateNoteForUser(
+                noteId,
+                username,
+                content
+        );
     }
 
+    // Delete Note
     @DeleteMapping("/{noteId}")
-    public void deleteNote(@PathVariable Long noteId,
-                           @AuthenticationPrincipal UserDetails userDetails) {
+    public void deleteNote(
+            @PathVariable Long noteId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
         String username = userDetails.getUsername();
+
         noteService.deleteNoteForUser(noteId, username);
-        System.out.println("Delete by Id is successfully");
 
+        System.out.println("Note deleted successfully");
     }
-
-
-
 }

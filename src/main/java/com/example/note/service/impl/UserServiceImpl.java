@@ -7,31 +7,49 @@ import com.example.note.entity.User;
 import com.example.note.repo.RoleRepo;
 import com.example.note.repo.UserRepo;
 import com.example.note.service.UserService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
+
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepo userRepo;
-
     private final RoleRepo roleRepo;
 
-    public UserServiceImpl(UserRepo userRepo,RoleRepo roleRepo) {
+    public UserServiceImpl(UserRepo userRepo, RoleRepo roleRepo) {
         this.userRepo = userRepo;
         this.roleRepo = roleRepo;
     }
 
     @Override
     public void updateUserRole(Long userId, String roleName) {
-        User user=userRepo.findById(userId).orElseThrow(()->
-                new UsernameNotFoundException("Username not found"));
 
-        AppRole appRole=AppRole.valueOf(roleName);
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found with ID: " + userId
+                ));
 
-        Role role =roleRepo.findByRoleName(appRole).orElseThrow(()->
-                new RuntimeException("Role not Found"));
+        AppRole appRole;
+
+        try {
+            appRole = AppRole.valueOf(roleName);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid role name: " + roleName
+            );
+        }
+
+        Role role = roleRepo.findByRoleName(appRole)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Role not found: " + roleName
+                ));
 
         user.setRole(role);
         userRepo.save(user);
@@ -44,14 +62,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO getUserById(Long id) {
-        User user=userRepo.findById(id).orElseThrow(()->
-                new UsernameNotFoundException("Username not found")
-                );
+
+        User user = userRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found with ID: " + id
+                ));
+
         return convertUserToUserDTO(user);
     }
 
     private UserDTO convertUserToUserDTO(User user) {
-       return new UserDTO(
+
+        return new UserDTO(
                 user.getUserId(),
                 user.getUserName(),
                 user.getEmail(),
@@ -69,5 +92,4 @@ public class UserServiceImpl implements UserService {
                 user.getUpdatedDate()
         );
     }
-
 }
